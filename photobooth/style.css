@@ -1,0 +1,283 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── Views ── */
+.view {
+  display: none;
+  flex-direction: column;
+  height: 100dvh;
+}
+.view.active {
+  display: flex;
+}
+
+/* ── Camera View ── */
+.camera-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #111;
+}
+
+#video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* 거울 효과 */
+  display: block;
+}
+
+/* 카운트다운 */
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(35vw, 35vh);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0 40px rgba(0,0,0,0.8);
+  pointer-events: none;
+  animation: countdown-pop 0.4s ease-out;
+}
+.countdown.hidden {
+  display: none;
+}
+
+@keyframes countdown-pop {
+  from { transform: scale(1.8); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* 셔터 플래시 */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.05s;
+}
+.flash.on {
+  opacity: 1;
+}
+
+/* 촬영 버튼 */
+.camera-footer {
+  height: 120px;
+  background: #0d0d0d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.capture-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: transparent;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, border-color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.capture-btn:hover {
+  transform: scale(1.06);
+  border-color: #fff;
+}
+.capture-btn:active {
+  transform: scale(0.93);
+}
+.capture-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.capture-inner {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #fff;
+  display: block;
+  transition: background 0.12s;
+}
+.capture-btn:active .capture-inner {
+  background: #ccc;
+}
+
+/* ── Results View ── */
+.results-header {
+  height: 60px;
+  background: #111;
+  border-bottom: 1px solid #222;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+
+.results-header h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.header-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.header-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.header-btn.accent {
+  background: rgba(0, 122, 255, 0.25);
+  border-color: rgba(0, 122, 255, 0.5);
+  color: #4da6ff;
+}
+.header-btn.accent:hover {
+  background: rgba(0, 122, 255, 0.38);
+}
+
+/* 3×3 그리드 */
+.photo-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  background: #1a1a1a;
+  overflow: hidden;
+}
+
+/* 각 사진 셀 */
+.photo-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: #000;
+}
+
+.photo-item canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 필터 이름 레이블 */
+.filter-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 8px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+/* 저장 아이콘 */
+.save-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.15s;
+  cursor: pointer;
+  line-height: 1;
+}
+.save-btn:hover {
+  background: rgba(0, 122, 255, 0.7);
+}
+
+/* 호버 시 레이블 + 아이콘 표시 */
+.photo-item:hover .filter-label,
+.photo-item:hover .save-btn {
+  opacity: 1;
+}
+
+/* 그리드 등장 애니메이션 */
+.photo-item {
+  animation: grid-in 0.35s ease-out both;
+}
+.photo-item:nth-child(1) { animation-delay: 0.00s; }
+.photo-item:nth-child(2) { animation-delay: 0.04s; }
+.photo-item:nth-child(3) { animation-delay: 0.08s; }
+.photo-item:nth-child(4) { animation-delay: 0.12s; }
+.photo-item:nth-child(5) { animation-delay: 0.16s; }
+.photo-item:nth-child(6) { animation-delay: 0.20s; }
+.photo-item:nth-child(7) { animation-delay: 0.24s; }
+.photo-item:nth-child(8) { animation-delay: 0.28s; }
+.photo-item:nth-child(9) { animation-delay: 0.32s; }
+
+@keyframes grid-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* 저장 완료 토스트 */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(30, 30, 30, 0.92);
+  border: 1px solid #333;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  z-index: 999;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
